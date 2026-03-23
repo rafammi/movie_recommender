@@ -1,8 +1,12 @@
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
 from sentence_transformers import SentenceTransformer
 import chromadb
 import json
 import logging
-from src.preprocessing import get_data,load_all_data, dedup_data, normalize_genre_overview, convert_dict, DATA_FOLDER
+from src.preprocessing import get_data, load_all_data, dedup_data, normalize_genre_overview, convert_dict, DATA_FOLDER
 
 logging.basicConfig(
     level = logging.INFO,
@@ -40,5 +44,14 @@ meta = [{"title": m["title"], "year": m["year"], "genres": str(m["genre_list"])}
 
 embeddings = model.encode(docs).tolist()
 
-collection.add(documents=docs, embeddings=embeddings, ids=ids, metadatas=meta)
+BATCH_SIZE = 5000
+for i in range(0, len(docs), BATCH_SIZE):
+    collection.add(
+        documents=docs[i:i+BATCH_SIZE],
+        embeddings=embeddings[i:i+BATCH_SIZE],
+        ids=ids[i:i+BATCH_SIZE],
+        metadatas=meta[i:i+BATCH_SIZE],
+    )
+    logger.info(f"Ingested batch {i // BATCH_SIZE + 1} ({min(i + BATCH_SIZE, len(docs))}/{len(docs)})")
+
 print(f"Ingested {len(docs)} movies")
