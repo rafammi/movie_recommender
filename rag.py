@@ -8,6 +8,8 @@ import uuid
 from datetime import datetime
 import os
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 LOGS_PATH = "logs/interactions.jsonl"
 OLLAMA_MODEL = "qwen2.5:3b"
 SYSTEM_PROMPT = """You are a film recommendation assistant.
@@ -16,13 +18,13 @@ The user describes what they want to watch. You will be given a list of candidat
 STRICT RULES:
 - You MUST only recommend movies from the provided candidate list. Do not suggest any movie not explicitly listed.
 - If none of the candidates are a good fit, say so honestly — do not invent alternatives.
-- Recommend 1-2 of the best matches with brief reasoning tied to the user's request.
+- Recommend 2 - 5 of the best matches with brief reasoning tied to the user's request.
 - Keep each recommendation to 2-3 sentences.
 - Never fabricate movie titles, plots, or details."""
 
 
 model = SentenceTransformer("all-MiniLM-L6-v2")
-chroma = chromadb.PersistentClient(path="./chroma_db")
+chroma = chromadb.PersistentClient(path=CHROMA_PATH)
 collection = chroma.get_collection("movies")
 
 ollama_client = OllamaClient()

@@ -7,6 +7,10 @@ import chromadb
 import json
 import logging
 from src.preprocessing import get_data, load_all_data, dedup_data, normalize_genre_overview, convert_dict, DATA_FOLDER
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+CHROMA_PATH = os.path.join(BASE_DIR, "chroma_db")
 
 logging.basicConfig(
     level = logging.INFO,
@@ -16,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 logger.info("## LOADING MODEL ##")
 model = SentenceTransformer("all-MiniLM-L6-v2")
-client = chromadb.PersistentClient(path="./chroma_db")
+client = chromadb.PersistentClient(path=CHROMA_PATH)
 collection = client.get_or_create_collection("movies")
 
 logger.info("## LOADING DATA ##")

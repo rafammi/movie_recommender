@@ -284,3 +284,7 @@ Edit `OLLAMA_MODEL` in [rag.py](rag.py):
 ```python
 OLLAMA_MODEL = "phi4-mini"  # or llama3.1:8b, qwen2.5:3b, etc.
 ```
+
+### Example of streamlit app 
+
+![alt text](image.png)
